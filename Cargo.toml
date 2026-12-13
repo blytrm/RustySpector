@@ -1,0 +1,31 @@
+[package]
+name = "rustyspector"
+version = "0.1.0"
+edition = "2024"
+description = "Fast, parallel long-read genome assembly evaluator and error corrector in Rust (port of Inspector)"
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/blytrm/RustySpector"
+keywords = ["bioinformatics", "genomics", "genome-assembly", "long-reads", "quality-control"]
+categories = ["science::bioinformatics", "command-line-utilities"]
+
+[lib]
+name = "rustyspector"
+path = "src/lib.rs"
+
+[[bin]]
+name = "rustyspector"
+path = "src/main.rs"
+
+[[bin]]
+name = "rustyspector-correct"
+path = "src/bin/inspector_correct.rs"
+
+[dependencies]
+clap = { version = "4.6.1", features = ["derive"] }
+flate2 = "1.1.9"
+noodles-bam = "0.90.0"
+noodles-bgzf = { version = "0.47.0", features = ["libdeflate"] }
+noodles-core = "0.20.0"
+noodles-sam = "0.85.0"
+rayon = "1"

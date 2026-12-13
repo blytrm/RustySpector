@@ -1,0 +1,29 @@
+Statics of contigs:
+Number of contigs	2
+Number of contigs > 10000 bp	2
+Number of contigs >1000000 bp	1
+Total length	1470648
+Total length of contigs > 10000 bp	1470648
+Total length of contigs >1000000bp	1370437
+Longest contig	1370437
+Second longest contig length	100211
+N50	1370437
+N50 of contigs >1Mbp	1370437
+Read to Contig alignment:
+Mapping rate /%	100.0
+Split-read rate /%	10.17
+Depth	62.7092
+Mapping rate in large contigs /%	71.03
+Split-read rate in large contigs /%	1.55
+Depth in large conigs	47.5476
+Structural error	2
+Expansion	1
+Collapse	0
+Haplotype switch	1
+Inversion	0
+Small-scale assembly error /per Mbp	202.63176504506856
+Total small-scale assembly error	298
+Base substitution	154
+Small-scale expansion	75
+Small-scale collapse	69
+QV	30.29865674711498

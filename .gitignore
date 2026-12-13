@@ -1,0 +1,12 @@
+/target
+**/*.rs.bk
+*.bam
+*.bai
+*.fai
+*.pileup
+*.debreak.temp
+*.sam
+inspector_out/
+rustyspector_out/
+.DS_Store
+__pycache__/

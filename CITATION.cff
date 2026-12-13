@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use RustySpector, please cite the original Inspector paper and this repository."
+title: "RustySpector: Fast parallel Rust implementation of Inspector"
+type: software
+license: MIT
+preferred-citation:
+  type: article
+  authors:
+    - family-names: Chen
+      given-names: Yu
+    - family-names: Zhang
+      given-names: Yixin
+    - family-names: Wang
+      given-names: Andrew Y.
+    - family-names: Gao
+      given-names: Meng
+    - family-names: Chong
+      given-names: Zechen
+  title: "Accurate long-read de novo assembly evaluation with Inspector"
+  journal: "Genome Biology"
+  year: 2021
+  volume: 22
+  pages: "312"
+  doi: "10.1186/s13059-021-02527-4"
