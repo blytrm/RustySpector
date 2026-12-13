@@ -17,7 +17,8 @@ A fast, parallel Rust implementation of [**Inspector**](https://github.com/Maggi
 - **Parallel & deterministic:** uses `rayon` across contigs while preserving input contig ordering in every output file.
 - **More robust than Python Inspector:** avoids Python `multiprocessing` worker crashes 
 - **Accelerated mapper support:** works with stock `minimap2` or faster w `mm2-plus` via `--minimap2` or `INSPECTOR_MINIMAP2`
-    -  ↪ This rewrite was built with human-led theory/system design and AI-assisted scripting (via Antigravity/Claude/Kimi) ⇒ really helping me develop my Rust programming skills 
+    -  ↪ This rewrite was built with human-led theory/system design and AI-assisted scripting (via **Antigravity/Claude/Kimi**)
+        - ⇒ *really helping me develop my Rust programming skills*
 
 #### Dependencies
 
