@@ -3,19 +3,18 @@
 A fast, parallel Rust implementation of [**Inspector**](https://github.com/Maggi-Chen/Inspector) for evaluating and correcting long-read *de novo* genome assemblies.
 
 RustySpector works on **any genome and long-read dataset** (PacBio HiFi, Oxford Nanopore, PacBio CLR) and supports:
-- **Reference-free evaluation** (`rustyspector`) — contig continuity stats (N50), read-to-contig mapping summary, structural error detection (`>= 50 bp`), small-scale base error detection, and Phred-scaled QV scoring.
-- **Reference-based evaluation** (`--ref`) — optional contig-to-reference alignment, reference depth coverage (0/1/2/>2), NA50, and contig-vs-reference structural/base-pair differences.
-- **Small & fragmented genome preset** (`--small_genome` / `--fragmented`) — tunes contig-length cutoffs for microbial, viral, organellar, or draft assemblies.
-- **Assembly error correction** (`rustyspector-correct`) — fixes base-level errors directly and resolves structural errors via local Flye reassembly.
+- **Reference-free evaluation** (`rustyspector`) —> contig continuity stats, read-to-contig mapping summary, structural error detection, small-scale base error detection, and Phred-scaled QV scoring.
+- **Reference-based evaluation** (`--ref`) —> optional contig-to-reference alignment, reference depth coverage (0/1/2/>2), NA50, and contig-vs-reference structural/base-pair differences.
+- **Small & fragmented genome preset** (`--small_genome` / `--fragmented`) —> tunes contig-length cutoffs for microbial, viral, organellar, or draft assemblies.
+- **Assembly error correction** (`rustyspector-correct`) —> fixes base-level errors directly and resolves structural errors via local Flye reassembly.
 
-## Why RustySpector?
-
+- **Pipeline speed up:** -> Up to 3.5x faster than the original, across Nanopore, PacBio HiFi & PacBio CLR
 - **Output-compatible with Inspector:** reproduces Inspector's `summary_statistics`, `structural_error.bed`, `small_scale_error.bed`, and reference-mode outputs.
 - **Parallel & deterministic:** uses `rayon` across contigs while preserving input contig ordering in every output file.
-- **More robust than Python Inspector:** eliminates Python `multiprocessing` worker crashes (e.g. `forkserver` silent contig drops on Python 3.12+/3.14) and ships with pure-Rust BAM parsing (`noodles`, no `pysam`/`scipy`/`statsmodels` needed).
-- **Drop-in accelerated mapper support:** works with stock `minimap2` or faster forks such as `mm2-plus` via `--minimap2` or `INSPECTOR_MINIMAP2`.
+- **More robust than Python Inspector:** avoids Python `multiprocessing` worker crashes 
+- **Accelerated mapper support:** works with stock `minimap2` or faster w `mm2-plus` via `--minimap2` or `INSPECTOR_MINIMAP2`.
 
-## Dependencies
+#### Dependencies
 
 External tools required on `PATH` (or passed via CLI flags / environment variables):
 
@@ -25,9 +24,7 @@ External tools required on `PATH` (or passed via CLI flags / environment variabl
 | [`samtools`](https://github.com/samtools/samtools) (>= 1.9) | BAM sort/index/faidx/mpileup | `--samtools` / `INSPECTOR_SAMTOOLS` |
 | [`flye`](https://github.com/fenderglass/Flye) (>= 2.8.3) | `rustyspector-correct` structural correction only | `--flye` / `INSPECTOR_FLYE` |
 
-## Installation
-
-### From source (Cargo)
+#### Installation
 
 ```sh
 git clone https://github.com/blytrm/RustySpector.git
@@ -42,7 +39,7 @@ Or install directly onto `~/.cargo/bin`:
 cargo install --path .
 ```
 
-### Docker
+#### Docker
 
 ```sh
 docker build -t rustyspector .
@@ -50,9 +47,9 @@ docker run --rm -v "$PWD":/data -w /data rustyspector \
     -c contigs.fa -r reads.fastq.gz -o out/ -d hifi -t 8
 ```
 
-## Quick Start
+### Quick Start
 
-### 1. Reference-free evaluation (any genome + reads)
+##### 1. Reference-free evaluation (any genome + reads)
 
 ```sh
 # PacBio HiFi
@@ -68,15 +65,16 @@ rustyspector -c contigs.fa -r reads_1.fq.gz reads_2.fq.gz -o eval_out/ -d clr -t
 rustyspector -c hap1.fa hap2.fa -r reads.fastq.gz -o eval_out/ -d hifi -t 16
 ```
 
-### 2. Small or fragmented genomes (bacteria, viruses, draft assemblies)
+##### 2. Small or fragmented genomes (bacteria, viruses, draft assemblies)
 
-By default (matching Inspector), structural errors are only checked on contigs `>= 1,000,000 bp` and contigs `< 10,000 bp` are filtered out. For small or fragmented genomes, pass `--small_genome` (sets `--min_contig_length 1000` and `--min_contig_length_assemblyerror 10000`) or set explicit thresholds:
+- By default (matching Inspector), structural errors are only checked on contigs `>= 1,000,000 bp` and contigs `< 10,000 bp` are filtered out. 
+    - For small or fragmented genomes, pass `--small_genome` (sets `--min_contig_length 1000` and `--min_contig_length_assemblyerror 10000`) or set explicit thresholds:
 
 ```sh
 rustyspector -c draft_contigs.fa -r reads.fastq.gz -o eval_out/ -d nanopore --small_genome -t 8
 ```
 
-### 3. Reference-based evaluation (`--ref`)
+##### 3. Reference-based evaluation (`--ref`)
 
 ```sh
 # Combined reference-free + reference-based evaluation
@@ -86,7 +84,7 @@ rustyspector -c contigs.fa -r reads.fastq.gz --ref reference.fa -o eval_out/ -d 
 rustyspector -c contigs.fa --ref reference.fa -o eval_out/ -t 16
 ```
 
-### 4. Assembly error correction (`rustyspector-correct`)
+##### 4. Assembly error correction (`rustyspector-correct`)
 
 Run after `rustyspector` evaluation (requires `valid_contig.fa`, `read_to_contig.bam`, and the `.bed` files in `eval_out/`):
 
@@ -100,7 +98,7 @@ rustyspector-correct -i eval_out/ --datatype pacbio-hifi --skip_structural -o co
 
 `rustyspector-correct --datatype` uses Flye's read-type names: `pacbio-raw`, `pacbio-hifi`, `pacbio-corr`, `nano-raw`, `nano-corr`.
 
-## CLI Reference (`rustyspector`)
+#### CLI Reference (`rustyspector`)
 
 | Option | Default | Description |
 |---|---|---|
@@ -123,16 +121,16 @@ rustyspector-correct -i eval_out/ --datatype pacbio-hifi --skip_structural -o co
 | `--minimap2 <BIN>` | `INSPECTOR_MINIMAP2` / `minimap2` | Custom minimap2 binary (e.g. `mm2-plus`) |
 | `--samtools <BIN>` | `INSPECTOR_SAMTOOLS` / `samtools` | Custom samtools binary |
 
-## Output Files
+#### Output Files
 
-- `summary_statistics` — contig continuity stats, alignment summary, structural & small-scale error counts, QV score, and (if `--ref`) reference coverage, NA50, and contig-to-reference summary.
-- `structural_error.bed` — reference-free large structural errors (`Expansion`, `Collapse`, `HaplotypeSwitch`, `Inversion`).
-- `small_scale_error.bed` — reference-free base-level errors (`BaseSubstitution`, `SmallExpansion`, `SmallCollapse`) with binomial p-values.
-- `valid_contig.fa`, `contig_length_info`, `read_to_contig.bam(.bai)` — filtered assembly and read alignments.
-- `structural_errors_ref.bed`, `small_scale_error_ref.bed` — reference-mode outputs (when `--ref` is set).
-- `contig_corrected.fa` — corrected assembly (from `rustyspector-correct`).
+- `summary_statistics` —> contig continuity stats, alignment summary, structural & small-scale error counts, QV score, and (if `--ref`) reference coverage, NA50, and contig-to-reference summary.
+- `structural_error.bed` —> reference-free large structural errors
+- `small_scale_error.bed` —> reference-free base-level errors
+- `valid_contig.fa`, `contig_length_info`, `read_to_contig.bam(.bai)` —> filtered assembly and read alignments.
+- `structural_errors_ref.bed`, `small_scale_error_ref.bed` —> reference-mode outputs (when `--ref` is set).
+- `contig_corrected.fa` => corrected assembly (from `rustyspector-correct`).
 
-## Verification & Validation
+##### Testing
 
 Run the unit tests and portable end-to-end verification suite:
 
@@ -142,24 +140,23 @@ cargo test
 ./scripts/verify_correct.sh
 ```
 
-RustySpector has been validated against the original Python Inspector on three
-large (~2 Gbp) long-read vertebrate assemblies spanning all three major
-platforms. Evaluation output is concordant — byte-identical where alignment is
-deterministic, QV deltas `< 0.001` elsewhere — at substantially lower wall time:
+## Validation
+
+RustySpector has been validated against the original Python Inspector on three large (~2 Gbp) long-read vertebrate assemblies spanning all three major platforms. 
+    - Evaluation output is concordant 
+        — byte-identical where alignment is deterministic & at substantially lower wall time:
 
 - **Nanopore (~60x):** byte-identical evaluation, QV exact.
-- **PacBio HiFi:** evaluation and `rustyspector-correct` validated at
-  1,717-contig scale. Also surfaced a latent concurrency fragility in the
-  original Python correction driver (silent contig drops under newer Python)
-  that RustySpector does not share.
-- **PacBio CLR (74x):** concordant structural (100% within ±100 bp) and
-  small-scale (Jaccard 99.97%, QV Δ `< 0.001`) results.
+- **PacBio HiFi:** evaluation and `rustyspector-correct` validated @ 1,717-contig scale.
+      - Also fixes a bug in the original Python tool, which silently skips some steps on newer Python versions.
+- **PacBio CLR (74x):** concordant structural (100% within ±100 bp) and small-scale (Jaccard 99.97%, QV Δ `< 0.001`) results.
 
-| Dataset           | Platform     | Stage      | Speedup vs Python        |
-|-------------------|--------------|------------|--------------------------|
-| ~60x, 2.0 Gbp     | Nanopore     | Analysis   | 3.2x (3.4x e2e, mm2-plus)|
-| 1,717 ctg, 2.2 Gbp| PacBio HiFi  | End-to-end | 2.55x                    |
-| 74x, 1.9 Gbp      | PacBio CLR   | Evaluation | 1.78x                    |
+| Dataset           | Platform     | Speedup vs Python        |
+|-------------------|--------------|-------------------------|
+| ~60x, 2.0 Gbp     | Nanopore     | 3.2x (3.4x e2e, mm2-plus)|
+| 1,717 ctg, 2.2 Gbp| PacBio HiFi  | 2.55x                    |
+| 74x, 1.9 Gbp      | PacBio CLR   | 1.78x                    |
+
 
 ## Citation & License
 
