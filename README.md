@@ -2,17 +2,22 @@
 
 A fast, parallel Rust implementation of [**Inspector**](https://github.com/Maggi-Chen/Inspector) for evaluating and correcting long-read *de novo* genome assemblies.
 
-RustySpector works on **any genome and long-read dataset** (PacBio HiFi, Oxford Nanopore, PacBio CLR) and supports:
-- **Reference-free evaluation** (`rustyspector`) —> contig continuity stats, read-to-contig mapping summary, structural error detection, small-scale base error detection, and Phred-scaled QV scoring.
-- **Reference-based evaluation** (`--ref`) —> optional contig-to-reference alignment, reference depth coverage (0/1/2/>2), NA50, and contig-vs-reference structural/base-pair differences.
-- **Small & fragmented genome preset** (`--small_genome` / `--fragmented`) —> tunes contig-length cutoffs for microbial, viral, organellar, or draft assemblies.
-- **Assembly error correction** (`rustyspector-correct`) —> fixes base-level errors directly and resolves structural errors via local Flye reassembly.
+---
+
+`RustySpector` works on **any genome and long-read dataset** (PacBio HiFi, Oxford Nanopore, PacBio CLR) and supports:
+- **Reference-free evaluation** (`rustyspector`) ➜ contig continuity stats, read-to-contig mapping summary, structural error detection, small-scale base error detection, and Phred-scaled QV scoring.
+- **Reference-based evaluation** (`--ref`) ➜ optional contig-to-reference alignment, reference depth coverage (0/1/2/>2), NA50, and contig-vs-reference structural/base-pair differences.
+- **Small & fragmented genome preset** (`--small_genome` / `--fragmented`) ➜ tunes contig-length cutoffs for microbial, viral, organellar, or draft assemblies.
+- **Assembly error correction** (`rustyspector-correct`) ➜ fixes base-level errors directly and resolves structural errors via local Flye reassembly.
+
+---
 
 - **Pipeline speed up:** -> Up to 3.5x faster than the original, across Nanopore, PacBio HiFi & PacBio CLR
 - **Output-compatible with Inspector:** reproduces Inspector's `summary_statistics`, `structural_error.bed`, `small_scale_error.bed`, and reference-mode outputs.
 - **Parallel & deterministic:** uses `rayon` across contigs while preserving input contig ordering in every output file.
 - **More robust than Python Inspector:** avoids Python `multiprocessing` worker crashes 
 - **Accelerated mapper support:** works with stock `minimap2` or faster w `mm2-plus` via `--minimap2` or `INSPECTOR_MINIMAP2`.
+    ↪ This rewrite was built with human-led theory/system design and AI-assisted scripting (via Antigravity/Claude/Kimi) ⇒ really helping me develop my Rust programming skills 
 
 #### Dependencies
 
@@ -23,6 +28,7 @@ External tools required on `PATH` (or passed via CLI flags / environment variabl
 | [`minimap2`](https://github.com/lh3/minimap2) (>= 2.15) or `mm2-plus` | Read mapping, `--ref`, structural correction | `--minimap2` / `INSPECTOR_MINIMAP2` |
 | [`samtools`](https://github.com/samtools/samtools) (>= 1.9) | BAM sort/index/faidx/mpileup | `--samtools` / `INSPECTOR_SAMTOOLS` |
 | [`flye`](https://github.com/fenderglass/Flye) (>= 2.8.3) | `rustyspector-correct` structural correction only | `--flye` / `INSPECTOR_FLYE` |
+
 
 #### Installation
 
