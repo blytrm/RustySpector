@@ -67,6 +67,10 @@ struct CorrectArgs {
     /// Path to minimap2 binary (overrides INSPECTOR_MINIMAP2 and PATH).
     #[arg(long = "minimap2")]
     minimap2: Option<String>,
+
+    /// Use stock minimap2 from PATH instead of the default mm2-fast build.
+    #[arg(long = "stock-minimap2", default_value_t = false)]
+    stock_minimap2: bool,
 }
 
 /// Read `valid_contig.fa`, preserving order. Name is the whole header line
@@ -247,11 +251,9 @@ fn main() {
 
     let flye_bin =
         rustyspector::tools::resolve_tool(args.flye.as_deref(), "INSPECTOR_FLYE", "flye");
-    let minimap2_bin = rustyspector::tools::resolve_tool(
-        args.minimap2.as_deref(),
-        "INSPECTOR_MINIMAP2",
-        "minimap2",
-    );
+    let minimap2_bin =
+        rustyspector::tools::resolve_minimap2(args.minimap2.as_deref(), args.stock_minimap2);
+    eprintln!("[rustyspector-correct] minimap2: {minimap2_bin}");
 
     if !args.skip_structural {
         if let Err(e) = rustyspector::tools::check_tool(

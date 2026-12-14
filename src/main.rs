@@ -107,6 +107,10 @@ struct Args {
     #[arg(long = "minimap2")]
     minimap2: Option<String>,
 
+    /// Use stock minimap2 from PATH instead of the default mm2-fast build.
+    #[arg(long = "stock-minimap2", default_value_t = false)]
+    stock_minimap2: bool,
+
     /// Path to samtools binary (overrides INSPECTOR_SAMTOOLS and PATH).
     #[arg(long = "samtools")]
     samtools: Option<String>,
@@ -129,8 +133,8 @@ fn main() {
         .min_contig_length_assemblyerror
         .unwrap_or(if args.small_genome { 10_000 } else { 1_000_000 });
 
-    let minimap2_bin =
-        tools::resolve_tool(args.minimap2.as_deref(), "INSPECTOR_MINIMAP2", "minimap2");
+    let minimap2_bin = tools::resolve_minimap2(args.minimap2.as_deref(), args.stock_minimap2);
+    eprintln!("[rustyspector] minimap2: {minimap2_bin}");
     let samtools_bin =
         tools::resolve_tool(args.samtools.as_deref(), "INSPECTOR_SAMTOOLS", "samtools");
 

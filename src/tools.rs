@@ -27,6 +27,36 @@ pub fn resolve_tool(cli_override: Option<&str>, env_var: &str, default_name: &st
     default_name.to_string()
 }
 
+/// Resolve the minimap2 binary, defaulting to the faster **mm2-fast** build.
+///
+/// Order: (1) explicit `--minimap2`, (2) `INSPECTOR_MINIMAP2`, (3) unless
+/// `use_stock`, an mm2-fast binary on `PATH` (`mm2-fast`, then
+/// `minimap2.avx512bw`), (4) stock `minimap2` on `PATH`.
+///
+/// `use_stock` (the `--stock-minimap2` flag) forces plain `minimap2`, skipping
+/// the mm2-fast preference, so callers can opt back into the reference mapper.
+/// An explicit `--minimap2`/`INSPECTOR_MINIMAP2` override always wins regardless.
+pub fn resolve_minimap2(cli_override: Option<&str>, use_stock: bool) -> String {
+    if let Some(p) = cli_override
+        && !p.trim().is_empty()
+    {
+        return p.to_string();
+    }
+    if let Ok(p) = std::env::var("INSPECTOR_MINIMAP2")
+        && !p.trim().is_empty()
+    {
+        return p;
+    }
+    if !use_stock {
+        for name in ["mm2-fast", "minimap2.avx512bw"] {
+            if let Some(found) = find_executable(name) {
+                return found;
+            }
+        }
+    }
+    "minimap2".to_string()
+}
+
 /// Find an executable on `PATH` or as an explicit filesystem path.
 pub fn find_executable(bin: &str) -> Option<String> {
     let p = Path::new(bin);
@@ -97,6 +127,18 @@ mod tests {
             resolve_tool(None, "NONEXISTENT_ENV_VAR_XYZ", "minimap2"),
             "minimap2"
         );
+    }
+
+    #[test]
+    fn minimap2_cli_override_always_wins() {
+        // Explicit --minimap2 wins over both the mm2-fast preference and stock.
+        assert_eq!(resolve_minimap2(Some("/custom/mm2"), false), "/custom/mm2");
+        assert_eq!(resolve_minimap2(Some("/custom/mm2"), true), "/custom/mm2");
+        // Blank override is ignored (falls through to resolution).
+        // use_stock with no override/env resolves to plain minimap2.
+        if std::env::var("INSPECTOR_MINIMAP2").is_err() {
+            assert_eq!(resolve_minimap2(None, true), "minimap2");
+        }
     }
 
     #[test]
