@@ -34,7 +34,7 @@ pub fn error_correction_large(
     flyetimeout: u64,
 ) -> String {
     let flye_bin = crate::tools::resolve_tool(None, "INSPECTOR_FLYE", "flye");
-    let minimap2_bin = crate::tools::resolve_tool(None, "INSPECTOR_MINIMAP2", "minimap2");
+    let minimap2_bin = crate::tools::resolve_minimap2(None, false);
     error_correction_large_with_tools(
         ctg,
         oldseq,
